@@ -1,0 +1,175 @@
+{
+  "name": "파이썬 코드 노드 test",
+  "nodes": [
+    {
+      "parameters": {
+        "path": " webhook/first",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -192,
+        0
+      ],
+      "id": "ff5d029d-019e-4653-911f-f0bd5bd316d1",
+      "name": "Webhook",
+      "webhookId": "d65826f4-c530-4c1e-82fc-4013cebc80e4"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        32,
+        0
+      ],
+      "id": "624daba9-f076-4b39-81bd-fe8bbdd48723",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "apptgebiY1Kha7dkk",
+          "mode": "list",
+          "cachedResultName": "n8n_base",
+          "cachedResultUrl": "https://airtable.com/apptgebiY1Kha7dkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblpS8Zh7sjLRnbJl",
+          "mode": "list",
+          "cachedResultName": "user_info",
+          "cachedResultUrl": "https://airtable.com/apptgebiY1Kha7dkk/tblpS8Zh7sjLRnbJl"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.query.name }}",
+            "age": "={{ $json.query.age }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "age",
+              "displayName": "age",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "09e48dfd-85f5-474a-b357-0d2efa936d7e",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "eKQFr0HnBlC8tfsU",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9e6f2dca-58d8-4741-b57c-8e07b285e54b",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        16
+      ],
+      "id": "e3ea04ca-33b5-421b-8fc2-e635f5b14e84",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d735bf46-5676-43a7-867d-dc8864326985",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c8fe5653dc9ec92d995f347dcc8dca5778c20819888ec1f04a87bf7a604b96ea"
+  },
+  "nodeGroups": [],
+  "id": "P4qTiTkZtWDtGTm4",
+  "tags": []
+}

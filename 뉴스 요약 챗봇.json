@@ -1,0 +1,239 @@
+{
+  "name": "뉴스 요약 챗봇",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2b1ec3e3-b6a8-4c9e-97b5-71e87a84ba5a",
+      "name": "When chat message received",
+      "webhookId": "f40f23d2-2262-4b8b-be77-29f491edeb9f"
+    },
+    {
+      "parameters": {
+        "messages": {
+          "messageValues": [
+            {
+              "message": "# 역할\n - 너는 RSS 문법 안에 들어갈 q 값을 추출하는 역할이다.\n - 부연설명 없이 q에 들어갈 값만 출력한다.\n - 사용자의 질의를 분석하여 사용자가 원하는 q값을 도출해라`"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "97efde7b-142b-4223-a6e9-caab712aeb88",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        176
+      ],
+      "id": "24df53c9-e621-4e84-926a-1e2941d0b4b8",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "IaouKgK9DRqSUsnT",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://news.google.com/rss/search?q={{ $json.text }}&hl=ko&gl=KR&ceid=KR:ko",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        16
+      ],
+      "id": "98f7e421-491a-4862-8e54-2455571ce579",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "jsCode": "const news = $input.all().map(item => ({\n  title: item.json.title,\n  url: item.json.link\n}));\n\nreturn [\n  {\n    json: {\n      news: news\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        16
+      ],
+      "id": "fcc549c7-8af3-4b02-9a1a-c00a27c31824",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# 역할\n - 너는 뉴스 기사의 제목과 url을 전달 받는 상황\n - 사용자가 다량의 기사를 한 눈에 알 수 있게 요약 해서 출력해야 한다.\n - 전달된 기사 데이터 중에서 성격이 다른 기사는 따로 구분해라\n - 기사 데이터는 (title, url)로 짝지어져 있다.\n - 주소는 출력값에 포함하지 않을 것\n - 너의 궁극적인 목표는 뉴스를 요약해서 사용자한테 전달만 한다\n# 기사 데이터\n - {{ JSON.stringify($json.news) }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1040,
+        16
+      ],
+      "id": "9b371050-bc91-406c-90d3-2fe18dea6140",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        224
+      ],
+      "id": "6e0beb64-b1c5-4d68-b302-7822a062492b",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "IaouKgK9DRqSUsnT",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('RSS Read').item.json.link }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1184,
+        224
+      ],
+      "id": "89ce0c7e-5932-4ca2-a5fc-2903e1e053f7",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "eaff6023-f745-4fe9-ac05-abc05dc99c4a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ef26ef51783bfcd6eef92bed80e762ca55b60bc75df71e8a741f9b01b8db1374"
+  },
+  "nodeGroups": [],
+  "id": "I7kEMf6spbtZayot",
+  "tags": []
+}
